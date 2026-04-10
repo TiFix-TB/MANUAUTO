@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ManuAuto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400&family=Barlow+Condensed:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --g: #b5ff47;
+  --bg: #000000;
+  --bg2: #0a0a0a;
+  --s: #111111;
+  --s2: #1a1a1a;
+  --b: rgba(255,255,255,0.1);
+  --t: #ffffff;
+  --tm: #aaaaaa;
+  --fd: 'Bebas Neue', sans-serif;
+  --fu: 'Barlow Condensed', sans-serif;
+  --fb: 'Barlow', sans-serif;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--t); font-family: var(--fb); font-weight: 300; overflow-x: hidden; }
+
+#loader {
+  position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hide { opacity: 0; visibility: hidden; }
+.l-logo { font-family: var(--fd); font-size: clamp(52px, 10vw, 110px); letter-spacing: 0.12em; color: var(--t); animation: fu 0.8s ease both; }
+.l-logo span { color: var(--g); }
+.l-bar { width: 180px; height: 1px; background: var(--s2); position: relative; overflow: hidden; animation: fu 0.8s 0.2s ease both; }
+.l-bar::after { content: ''; position: absolute; left: -100%; top: 0; width: 100%; height: 100%; background: var(--g); animation: lb 2.8s ease forwards; }
+.l-txt { font-family: var(--fu); font-size: 12px; letter-spacing: 0.4em; color: var(--tm); text-transform: uppercase; animation: fu 0.8s 0.3s ease both; }
+
+@keyframes lb { to { left: 0; } }
+@keyframes fu { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 28px 5%; display: flex; align-items: center; justify-content: space-between;
+  transition: all 0.4s ease;
+}
+header.sc {
+  padding: 16px 5%; background: rgba(0,0,0,0.92);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--b);
+}
+.logo { font-family: var(--fd); font-size: 24px; letter-spacing: 0.18em; color: #fff; text-decoration: none; transition: color 0.4s; }
+.logo span { color: var(--g); }
+header.sc .logo { color: var(--t); }
+
+nav { display: flex; gap: 32px; align-items: center; }
+nav a {
+  font-family: var(--fu); font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: rgba(255,255,255,0.55); text-decoration: none; transition: color 0.3s; position: relative;
+}
+header.sc nav a { color: var(--tm); }
+nav a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--g); transition: width 0.3s; }
+nav a:hover { color: #fff; }
+header.sc nav a:hover { color: var(--t); }
+nav a:hover::after { width: 100%; }
+
+.nav-cta {
+  font-family: var(--fu); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--t) !important; background: var(--g); padding: 9px 20px; text-decoration: none; transition: background 0.3s;
+}
+.nav-cta::after { display: none !important; }
+.nav-cta:hover { background: #222; color: var(--g) !important; }
+
+.lang-sw { display: flex; gap: 2px; margin-left: 12px; }
+.lang-sw button {
+  font-family: var(--fu); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  background: none; border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.5);
+  padding: 7px 10px; cursor: pointer; transition: all 0.2s;
+}
+header.sc .lang-sw button { border-color: var(--b); color: var(--tm); }
+.lang-sw button.active { background: var(--g); color: var(--t); border-color: var(--g); }
+.lang-sw button:hover:not(.active) { border-color: var(--g); color: #fff; }
+header.sc .lang-sw button:hover:not(.active) { color: var(--t); }
+
+.hero { position: relative; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+.h-bg { position: absolute; inset: 0; background: url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat; }
+.h-vw { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; }
+.h-vw.rdy { opacity: 1; }
+.h-vw video { width: 100%; height: 100%; object-fit: cover; }
+.h-ov { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.45) 50%, rgba(0,0,0,1) 100%); }
+.h-cnt { position: relative; z-index: 2; text-align: center; animation: hReveal 1s 3.2s ease both; }
+@keyframes hReveal { from { opacity: 0; transform: scale(0.97) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.h-eye { font-family: var(--fu); font-size: 11px; letter-spacing: 0.5em; color: var(--g); text-transform: uppercase; display: block; margin-bottom: 18px; }
+.h-ttl { font-family: var(--fd); font-size: clamp(68px, 14vw, 172px); line-height: 0.88; letter-spacing: 0.06em; color: #fff; display: block; }
+.h-ttl span { color: var(--g); }
+.h-sub { font-family: var(--fb); font-size: clamp(13px, 1.4vw, 16px); font-weight: 300; letter-spacing: 0.12em; color: rgba(255,255,255,0.45); margin-top: 22px; text-transform: uppercase; }
+.h-scr { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: hReveal 1s 3.6s ease both; }
+.h-scr span { font-family: var(--fu); font-size: 10px; letter-spacing: 0.3em; color: var(--tm); text-transform: uppercase; }
+.scrl { width: 1px; height: 44px; background: linear-gradient(to bottom, var(--g), transparent); animation: sp 2s ease infinite; }
+@keyframes sp { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--b); border-top: 1px solid var(--b); border-bottom: 1px solid var(--b); }
+.stat { background: var(--bg); padding: 44px 28px; text-align: center; }
+.sn { font-family: var(--fd); font-size: 50px; color: var(--t); letter-spacing: 0.04em; display: block; line-height: 1; }
+.sl { font-family: var(--fu); font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--tm); display: block; margin-top: 8px; }
+
+.sec { padding: 112px 5%; }
+.sec-hd { margin-bottom: 64px; }
+.sec-lb { font-family: var(--fu); font-size: 11px; letter-spacing: 0.5em; color: var(--g); text-transform: uppercase; display: block; margin-bottom: 10px; background: #111; display: inline-block; padding: 4px 10px; }
+.sec-ttl { font-family: var(--fd); font-size: clamp(38px, 6vw, 76px); letter-spacing: 0.06em; color: var(--t); line-height: 1; margin-top: 10px; }
+
+.cg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.cc { position: relative; overflow: hidden; aspect-ratio: 4/3; background: var(--s); }
+.cc::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.15) 55%, transparent 100%); z-index: 1; transition: opacity 0.4s; }
+.cc:hover::before { opacity: 0.7; }
+.cc img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94); display: block; }
+.cc:hover img { transform: scale(1.07); }
+.cc-b { position: absolute; bottom: 0; left: 0; right: 0; z-index: 2; padding: 26px; transform: translateY(10px); transition: transform 0.4s; }
+.cc:hover .cc-b { transform: translateY(0); }
+.cn { font-family: var(--fd); font-size: 24px; letter-spacing: 0.08em; color: #fff; display: block; margin-bottom: 4px; }
+.cp { font-family: var(--fu); font-size: 12px; letter-spacing: 0.2em; color: var(--g); display: block; margin-bottom: 14px; }
+.cb { display: inline-flex; align-items: center; gap: 8px; font-family: var(--fu); font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(181,255,71,0.35); padding-bottom: 3px; opacity: 0; transform: translateY(6px); transition: all 0.3s 0.08s; }
+.cc:hover .cb { opacity: 1; transform: translateY(0); }
+.cb::after { content: '→'; transition: transform 0.2s; }
+.cb:hover { color: var(--g); border-color: var(--g); }
+.cb:hover::after { transform: translateX(3px); }
+
+.pg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.pc { background: var(--bg); border: 1px solid var(--b); overflow: hidden; transition: border-color 0.3s, box-shadow 0.3s; }
+.pc:hover { border-color: var(--g); box-shadow: 0 4px 32px rgba(181,255,71,0.1); }
+.pi { overflow: hidden; aspect-ratio: 4/3; }
+.pc img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; filter: grayscale(15%); display: block; }
+.pc:hover img { transform: scale(1.04); filter: grayscale(0%); }
+.pb { padding: 22px; }
+.pn { font-family: var(--fu); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--t); display: block; margin-bottom: 6px; }
+.pp { color: var(--tm); font-family: var(--fu); font-size: 12px; letter-spacing: 0.2em; display: block; margin-bottom: 18px; }
+.pbt { font-family: var(--fu); font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--tm); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--b); padding-bottom: 3px; transition: color 0.2s, border-color 0.2s; }
+.pbt::after { content: '→'; }
+.pbt:hover { color: var(--t); border-color: var(--t); }
+
+.cs { padding: 112px 5%; background: var(--bg2); border-top: 1px solid var(--b); }
+.ci { max-width: 620px; }
+.frm { margin-top: 48px; display: flex; flex-direction: column; gap: 2px; }
+.fr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.ff input, .ff textarea {
+  width: 100%; background: var(--bg); border: 1px solid var(--b); padding: 20px;
+  color: var(--t); font-family: var(--fu); font-size: 12px; letter-spacing: 0.15em;
+  text-transform: uppercase; outline: none; transition: border-color 0.25s, background 0.25s; resize: none;
+}
+.ff input::placeholder, .ff textarea::placeholder { color: var(--tm); }
+.ff input:focus, .ff textarea:focus { border-color: var(--t); background: var(--bg); }
+.ff textarea { height: 130px; }
+.fsb { display: flex; }
+.fsb button {
+  flex: 1; background: var(--g); color: #000; border: none; padding: 20px 40px;
+  font-family: var(--fu); font-size: 12px; letter-spacing: 0.32em; text-transform: uppercase;
+  font-weight: 700; cursor: pointer; transition: background 0.3s;
+}
+.fsb button:hover { background: #fff; color: #000; }
+
+footer { padding: 44px 5%; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--b); background: var(--bg); }
+.fl { font-family: var(--fd); font-size: 16px; letter-spacing: 0.18em; color: #fff; }
+.fl span { color: var(--g); }
+.fc { font-family: var(--fu); font-size: 11px; letter-spacing: 0.18em; color: var(--tm); text-transform: uppercase; }
+
+.rv { opacity: 0; transform: translateY(28px); transition: opacity 0.75s ease, transform 0.75s ease; }
+.rv.vs { opacity: 1; transform: translateY(0); }
+.d1 { transition-delay: 0.1s; } .d2 { transition-delay: 0.2s; } .d3 { transition-delay: 0.3s; }
+
+@media (max-width: 1100px) {
+  .cg { grid-template-columns: repeat(2, 1fr); }
+  .pg { grid-template-columns: repeat(2, 1fr); }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  header { padding: 18px 4%; }
+  .logo { font-size: 20px; }
+  nav { gap: 16px; }
+  .nav-cta { display: none; }
+  .cg { grid-template-columns: 1fr; }
+  .pg { grid-template-columns: 1fr; }
+  .fr { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 12px; text-align: center; }
+  .sec { padding: 72px 4%; }
+  .cs { padding: 72px 4%; }
+}
+@media (max-width: 480px) {
+  nav a:not(.nav-cta) { display: none; }
+  .lang-sw { margin-left: 0; }
+  nav { gap: 10px; }
+  .h-ttl { font-size: clamp(52px, 17vw, 86px); }
+  .stat { padding: 28px 14px; }
+  .sn { font-size: 36px; }
+  .sec-hd { margin-bottom: 40px; }
+}
+@media (max-width: 360px) {
+  .lang-sw button { padding: 6px 8px; font-size: 10px; }
+  header { padding: 16px 4%; }
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="l-logo">MANU<span>AUTO</span></div>
+  <div class="l-bar"></div>
+  <div class="l-txt" data-ru="Загрузка . . ." data-tj="Боркунӣ . . .">Загрузка . . .</div>
+</div>
+
+<header id="hdr">
+  <a href="#" class="logo">MANU<span>AUTO</span></a>
+  <nav>
+    <a href="#cars" data-ru="Автомобили" data-tj="Мошинҳо">Автомобили</a>
+    <a href="#parts" data-ru="Запчасти" data-tj="Эҳтиёт қисм">Запчасти</a>
+    <a href="#contact" data-ru="Контакты" data-tj="Тамос">Контакты</a>
+    <a href="#contact" class="nav-cta" data-ru="Связаться" data-tj="Тамос гиред">Связаться</a>
+    <div class="lang-sw">
+      <button class="active" onclick="setLang('ru')">RU</button>
+      <button onclick="setLang('tj')">TJ</button>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="h-bg"></div>
+  <div class="h-vw" id="hvw">
+    <video autoplay muted loop playsinline>
+      <source src="1.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="h-ov"></div>
+  <div class="h-cnt">
+    <span class="h-eye" data-ru="Precision · Power · Luxury" data-tj="Дақиқӣ · Қудрат · Боварӣ">Precision · Power · Luxury</span>
+    <span class="h-ttl">MANU<span>AUTO</span></span>
+    <p class="h-sub" data-ru="Премиальные автомобили &amp; оригинальные запчасти" data-tj="Мошинҳои аълосифат &amp; эҳтиёт қисмҳои аслӣ">Премиальные автомобили &amp; оригинальные запчасти</p>
+  </div>
+  <div class="h-scr">
+    <div class="scrl"></div>
+    <span data-ru="Scroll" data-tj="Поён">Scroll</span>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat rv"><span class="sn">340+</span><span class="sl" data-ru="Автомобилей продано" data-tj="Мошин фурӯхта шуд">Автомобилей продано</span></div>
+  <div class="stat rv d1"><span class="sn">12</span><span class="sl" data-ru="Лет на рынке" data-tj="Сол дар бозор">Лет на рынке</span></div>
+  <div class="stat rv d2"><span class="sn">98%</span><span class="sl" data-ru="Довольных клиентов" data-tj="Муштариёни хушнуд">Довольных клиентов</span></div>
+  <div class="stat rv d3"><span class="sn">6</span><span class="sl" data-ru="Топовых брендов" data-tj="Бренди беҳтарин">Топовых брендов</span></div>
+</div>
+
+<section class="sec" id="cars">
+  <div class="sec-hd rv">
+    <span class="sec-lb" data-ru="Наш автопарк" data-tj="Мошинҳои мо">Наш автопарк</span>
+    <h2 class="sec-ttl" data-ru="АВТОМОБИЛИ" data-tj="МОШИНҲО">АВТОМОБИЛИ</h2>
+  </div>
+  <div class="cg">
+    <div class="cc rv">
+      <img src="https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80" alt="Toyota RAV4" loading="lazy">
+      <div class="cc-b"><span class="cn">TOYOTA RAV4</span><span class="cp" data-ru="По запросу" data-tj="Тибқи дархост">По запросу</span><a href="#contact" class="cb" data-ru="Заказать" data-tj="Фармоиш">Заказать</a></div>
+    </div>
+    <div class="cc rv d1">
+      <img src="https://images.unsplash.com/photo-1541348263662-e068662d82af?w=800&q=80" alt="Audi R8" loading="lazy">
+      <div class="cc-b"><span class="cn">AUDI R8</span><span class="cp" data-ru="По запросу" data-tj="Тибқи дархост">По запросу</span><a href="#contact" class="cb" data-ru="Заказать" data-tj="Фармоиш">Заказать</a></div>
+    </div>
+    <div class="cc rv d2">
+      <img src="https://images.unsplash.com/photo-1536700503339-1e4b06520771?w=800&q=80" alt="Tesla Model S" loading="lazy">
+      <div class="cc-b"><span class="cn">TESLA MODEL S</span><span class="cp" data-ru="По запросу" data-tj="Тибқи дархост">По запросу</span><a href="#contact" class="cb" data-ru="Заказать" data-tj="Фармоиш">Заказать</a></div>
+    </div>
+    <div class="cc rv d1">
+      <img src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80" alt="BMW M5 F90" loading="lazy">
+      <div class="cc-b"><span class="cn">BMW M5 F90</span><span class="cp" data-ru="По запросу" data-tj="Тибқи дархост">По запросу</span><a href="#contact" class="cb" data-ru="Заказать" data-tj="Фармоиш">Заказать</a></div>
+    </div>
+    <div class="cc rv d2">
+      <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80" alt="Porsche 911" loading="lazy">
+      <div class="cc-b"><span class="cn">PORSCHE 911</span><span class="cp" data-ru="По запросу" data-tj="Тибқи дархост">По запросу</span><a href="#contact" class="cb" data-ru="Заказать" data-tj="Фармоиш">Заказать</a></div>
+    </div>
+    <div class="cc rv d3">
+      <img src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80" alt="Mercedes-AMG GT" loading="lazy">
+      <div class="cc-b"><span class="cn">MERCEDES-AMG GT</span><span class="cp" data-ru="По запросу" data-tj="Тибқи дархост">По запросу</span><a href="#contact" class="cb" data-ru="Заказать" data-tj="Фармоиш">Заказать</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="parts" style="background:var(--bg2);padding-top:80px;">
+  <div class="sec-hd rv">
+    <span class="sec-lb" data-ru="Оригинальные детали" data-tj="Қисмҳои аслӣ">Оригинальные детали</span>
+    <h2 class="sec-ttl" data-ru="ЗАПЧАСТИ" data-tj="ЭҲТИЁТ ҚИСМ">ЗАПЧАСТИ</h2>
+  </div>
+  <div class="pg">
+    <div class="pc rv">
+      <div class="pi"><img src="https://thomasmarkt.com/24595/lexus-rx-350-xu30-4wd-amortizator-pnevmopodveski-zadnij-levyj-48090-48031.jpg" alt="Амортизатор" loading="lazy"></div>
+      <div class="pb"><span class="pn" data-ru="Амортизатор Lexus RX 350" data-tj="Амортизатори Lexus RX 350">Амортизатор Lexus RX 350</span><span class="pp" data-ru="По запросу" data-tj="Тибқи дархост">По запросу</span><a href="#contact" class="pbt" data-ru="Купить" data-tj="Харидан">Купить</a></div>
+    </div>
+    <div class="pc rv d1">
+      <div class="pi"><img src="https://keyauto-probeg.ru/storage/uploads/2yR1bwxKkfzzY99nS4tl9iW45EtIxEnxRffgYHYV.jpg" alt="Двигатель" loading="lazy"></div>
+      <div class="pb"><span class="pn" data-ru="Двигатель Mercedes-Benz" data-tj="Муҳаррики Mercedes-Benz">Двигатель Mercedes-Benz</span><span class="pp" data-ru="По запросу" data-tj="Тибқи дархост">По запросу</span><a href="#contact" class="pbt" data-ru="Купить" data-tj="Харидан">Купить</a></div>
+    </div>
+    <div class="pc rv d2">
+      <div class="pi"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqTkx7XuVCwW_hYAejtQGtbxCRFDjYHi25AA&s" alt="Brembo" loading="lazy"></div>
+      <div class="pb"><span class="pn" data-ru="Тормозная система Brembo" data-tj="Системаи тормози Brembo">Тормозная система Brembo</span><span class="pp" data-ru="По запросу" data-tj="Тибқи дархост">По запросу</span><a href="#contact" class="pbt" data-ru="Купить" data-tj="Харидан">Купить</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="cs" id="contact">
+  <div class="ci">
+    <div class="sec-hd rv">
+      <span class="sec-lb" data-ru="Свяжитесь с нами" data-tj="Бо мо тамос гиред">Свяжитесь с нами</span>
+      <h2 class="sec-ttl" data-ru="ИДЕИ &amp; ЗАПРОСЫ" data-tj="ИДЕЯ &amp; ДАРХОСТҲО">ИДЕИ &amp; ЗАПРОСЫ</h2>
+    </div>
+    <form action="https://formspree.io/f/xreovjwg" method="POST" class="frm rv d1">
+      <div class="fr">
+        <div class="ff"><input type="text" name="name" required data-ph-ru="Ваше имя" data-ph-tj="Номи шумо" placeholder="Ваше имя"></div>
+        <div class="ff"><input type="email" name="email" required placeholder="Email"></div>
+      </div>
+      <div class="ff"><textarea name="message" required data-ph-ru="Ваш запрос или идея..." data-ph-tj="Дархост ё идеяи шумо..." placeholder="Ваш запрос или идея..."></textarea></div>
+      <div class="fsb"><button type="submit" data-ru="Отправить запрос →" data-tj="Фиристодан →">Отправить запрос →</button></div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">MANU<span>AUTO</span></div>
+  <div class="fc" data-ru="© 2026 ManuAuto · Манучехр Курбанов" data-tj="© 2026 ManuAuto · Манучеҳр Қурбонов">© 2026 ManuAuto · Манучехр Курбанов</div>
+</footer>
+
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+    const v = document.querySelector('#hvw video');
+    if (v && v.querySelector('source').src) {
+      document.getElementById('hvw').classList.add('rdy');
+    }
+  }, 3000);
+});
+
+window.addEventListener('scroll', () => {
+  document.getElementById('hdr').classList.toggle('sc', window.scrollY > 60);
+}, { passive: true });
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('vs'); obs.unobserve(e.target); }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -36px 0px' });
+document.querySelectorAll('.rv').forEach(el => obs.observe(el));
+
+function setLang(lang) {
+  document.querySelectorAll('[data-' + lang + ']').forEach(el => {
+    el.innerHTML = el.getAttribute('data-' + lang);
+  });
+  document.querySelectorAll('[data-ph-' + lang + ']').forEach(el => {
+    el.placeholder = el.getAttribute('data-ph-' + lang);
+  });
+  document.querySelectorAll('.lang-sw button').forEach((btn, i) => {
+    btn.classList.toggle('active', (lang === 'ru' && i === 0) || (lang === 'tj' && i === 1));
+  });
+}
+</script>
+</body>
+</html>
